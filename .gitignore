@@ -1,0 +1,12 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+*.tmp
+*.log
+*.nupkg
+*.zip
+src/bin/
+src/obj/

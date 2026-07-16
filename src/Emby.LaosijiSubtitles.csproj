@@ -1,0 +1,18 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>netstandard2.1</TargetFramework>
+    <AssemblyName>Emby.LaosijiSubtitles</AssemblyName>
+    <RootNamespace>Emby.LaosijiSubtitles</RootNamespace>
+    <Version>0.1.10</Version>
+    <AssemblyVersion>0.1.10.0</AssemblyVersion>
+    <FileVersion>0.1.10.0</FileVersion>
+    <Nullable>disable</Nullable>
+    <LangVersion>latest</LangVersion>
+    <EmbyVersion Condition="'$(EmbyVersion)' == ''">4.9.1.90</EmbyVersion>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <PackageReference Include="MediaBrowser.Common" Version="$(EmbyVersion)" />
+    <PackageReference Include="MediaBrowser.Server.Core" Version="$(EmbyVersion)" />
+  </ItemGroup>
+</Project>
