@@ -23,6 +23,11 @@
         items: [],
         localItems: [],
         selectedItem: null,
+        selectedLocalItem: null,
+        view: 'online',
+        previewMode: 'closed',
+        previewRequestId: 0,
+        localLoaded: false,
         busy: false
     };
 
@@ -168,43 +173,50 @@
 .ls-subtitle-button-row{width:100%;display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:8px}
 .btnLaosijiSubtitles .detailButton-autotext-icon{color:#38bdf8!important;text-shadow:0 0 10px rgba(56,189,248,.35)}
 .btnLaosijiSubtitles:hover .detailButton-autotext-icon{color:#0ea5e9!important;text-shadow:0 0 12px rgba(14,165,233,.45)}
-.ls-modal{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(15,23,42,.58);backdrop-filter:blur(5px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;box-sizing:border-box}
-.ls-modal *{box-sizing:border-box}
-.ls-panel{width:min(980px,94vw);height:min(760px,88vh);max-height:88vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(203,213,225,.9);border-radius:8px;background:#fff;color:#111827;box-shadow:0 24px 70px rgba(15,23,42,.38)}
-.ls-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:13px 15px;border-bottom:1px solid #e5e7eb;background:#f8fafc}
-.ls-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}
-.ls-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:15px;font-weight:850}
-.ls-subtitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b;font-size:12px}
-.ls-close{width:30px;height:30px;border:0;border-radius:7px;background:#e2e8f0;color:#334155;font-size:22px;line-height:1;cursor:pointer}
-.ls-close:hover{background:#cbd5e1}
-.ls-toolbar{display:grid;grid-template-columns:minmax(160px,1fr) 124px auto auto auto auto;gap:9px;padding:12px;border-bottom:1px solid #e5e7eb;background:#fff}
-.ls-input,.ls-select{width:100%;height:34px;min-width:0;padding:0 10px;border:1px solid #cbd5e1;border-radius:7px;background:#fff;color:#111827;font-size:13px;outline:none}
-.ls-input:focus,.ls-select:focus{border-color:#0f766e;box-shadow:0 0 0 3px rgba(20,184,166,.15)}
-.ls-action{height:34px;padding:0 13px;border:0;border-radius:7px;background:#0f766e;color:#fff;font-size:13px;font-weight:800;cursor:pointer;white-space:nowrap}
-.ls-action.secondary{background:#2563eb}
-.ls-action:disabled{opacity:.6;cursor:wait}
-.ls-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(280px,42%);overflow:hidden}
-.ls-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px;border-right:1px solid #e5e7eb;background:#f8fafc}
-.ls-status{padding:40px 12px;color:#64748b;font-size:14px;text-align:center}
-.ls-row{display:grid;grid-template-columns:minmax(0,1fr) 58px 132px;gap:9px;align-items:center;margin-bottom:8px;padding:10px;border:1px solid #e5e7eb;border-radius:8px;background:#fff}
-.ls-row-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#0f172a;font-size:13px;font-weight:750}
-.ls-row-meta{margin-top:3px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#64748b;font-size:11px}
-.ls-ext{justify-self:start;padding:3px 8px;border-radius:999px;background:#e0f2fe;color:#075985;font-size:12px;font-weight:800;text-transform:uppercase}
-.ls-row-actions{display:flex;justify-content:flex-end;gap:7px}
-.ls-small{height:28px;padding:0 9px;border:0;border-radius:7px;background:#0f766e;color:#fff;font-size:12px;font-weight:800;cursor:pointer}
-.ls-small.download{background:#2563eb}
-.ls-small:disabled{opacity:.62;cursor:wait}
-.ls-preview{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:#111827;color:#e5e7eb}
-.ls-preview-head{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:42px;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);background:#0b1220}
-.ls-preview-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
-.ls-pre{flex:1 1 auto;min-height:0;margin:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:13px 14px;font:12px/1.55 Consolas,Monaco,"Courier New",monospace;white-space:pre-wrap;word-break:break-word}
-.ls-preview-empty{margin:auto;color:#94a3b8;font-size:13px}
-.ls-foot{min-height:38px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:8px 12px;border-top:1px solid #e5e7eb;background:#f8fafc;color:#475569;font-size:12px}
-.ls-delete-option{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;color:#334155;font-size:12px;font-weight:700}
-.ls-delete-option input{width:14px;height:14px;margin:0;accent-color:#0f766e}
-.ls-toast{position:fixed;left:50%;top:72px;z-index:2147483640;width:min(420px,calc(100vw - 32px));padding:12px 14px;border-radius:8px;background:#0f172a;color:#f8fafc;box-shadow:0 18px 44px rgba(0,0,0,.32);transform:translate(-50%,-10px);opacity:0;transition:opacity .18s ease,transform .18s ease;font:13px/1.45 Arial,"Microsoft YaHei",sans-serif}
-.ls-toast.show{opacity:1;transform:translate(-50%,0)}
-@media (max-width:760px){.ls-panel{height:min(820px,94vh);max-height:94vh}.ls-toolbar{grid-template-columns:1fr 1fr}.ls-body{grid-template-columns:1fr;grid-template-rows:minmax(0,1fr) minmax(0,1fr)}.ls-results{border-right:0;border-bottom:1px solid #e5e7eb;max-height:none}.ls-preview{min-height:0}.ls-row{grid-template-columns:1fr}.ls-row-actions{justify-content:flex-start}}
+.ls-modal{position:fixed;inset:0;z-index:2147483600;display:flex;align-items:center;justify-content:center;padding:18px;background:rgba(17,24,39,.62);backdrop-filter:blur(5px);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei",sans-serif;box-sizing:border-box}
+.ls-modal *{box-sizing:border-box;letter-spacing:0}
+.ls-panel{--ls-bg:#fff;--ls-subtle:#f6f8fa;--ls-border:#d8dee6;--ls-text:#172033;--ls-muted:#5f6f82;--ls-primary:#0f766e;--ls-primary-hover:#0b5f59;--ls-blue:#2563eb;--ls-preview:#171a20;--ls-preview-head:#20242c;width:min(1160px,96vw);height:min(780px,92vh);max-height:92vh;display:flex;flex-direction:column;overflow:hidden;border:1px solid rgba(216,222,230,.92);border-radius:8px;background:var(--ls-bg);color:var(--ls-text);box-shadow:0 24px 72px rgba(0,0,0,.4)}
+.ls-head{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 16px;border-bottom:1px solid var(--ls-border);background:var(--ls-subtle)}
+.ls-title-wrap{min-width:0;display:flex;flex-direction:column;gap:4px}
+.ls-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:16px;font-weight:750}
+.ls-subtitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ls-muted);font-size:12px}
+.ls-close,.ls-preview-close{width:44px;height:44px;flex:0 0 44px;border:0;border-radius:6px;background:transparent;color:#526174;font-size:24px;line-height:1;cursor:pointer;touch-action:manipulation}
+.ls-close:hover{background:#e7ebf0;color:#182235}.ls-preview-close{color:#cbd5e1}.ls-preview-close:hover{background:rgba(255,255,255,.1);color:#fff}
+.ls-toolbar{display:grid;grid-template-columns:minmax(200px,1fr) 150px auto auto;align-items:end;gap:10px;padding:12px 16px;background:var(--ls-bg)}
+.ls-field{min-width:0;display:flex;flex-direction:column;gap:5px}.ls-field-label{color:var(--ls-muted);font-size:11px;font-weight:650}
+.ls-input,.ls-select,.ls-compare-select{width:100%;height:44px;min-width:0;padding:0 11px;border:1px solid #bfc9d6;border-radius:6px;background:#fff;color:var(--ls-text);font-size:14px;outline:none}
+.ls-input:focus,.ls-select:focus,.ls-compare-select:focus{border-color:var(--ls-primary);box-shadow:0 0 0 3px rgba(15,118,110,.16)}
+.ls-action{height:44px;padding:0 16px;border:1px solid transparent;border-radius:6px;background:var(--ls-primary);color:#fff;font-size:13px;font-weight:750;cursor:pointer;white-space:nowrap;touch-action:manipulation}
+.ls-action:hover{background:var(--ls-primary-hover)}.ls-action.secondary{background:#fff;border-color:#bfc9d6;color:#334155}.ls-action.secondary:hover{background:#f2f5f8}.ls-action.danger{background:#b42318}.ls-action.danger:hover{background:#8f1d14}
+.ls-action:disabled,.ls-small:disabled{opacity:.5;cursor:wait}
+.ls-tabs{display:flex;align-items:flex-end;gap:20px;min-height:45px;padding:0 16px;border-bottom:1px solid var(--ls-border);background:var(--ls-bg)}
+.ls-tab{position:relative;min-height:44px;padding:0 2px;border:0;background:transparent;color:var(--ls-muted);font-size:13px;font-weight:700;cursor:pointer;touch-action:manipulation}.ls-tab:hover{color:var(--ls-text)}.ls-tab[aria-selected="true"]{color:var(--ls-primary)}.ls-tab[aria-selected="true"]:after{content:"";position:absolute;left:0;right:0;bottom:-1px;height:3px;background:var(--ls-primary)}
+.ls-count{display:inline-flex;align-items:center;justify-content:center;min-width:20px;height:20px;margin-left:5px;padding:0 6px;border-radius:10px;background:#e7ebf0;color:#536274;font-size:11px;font-variant-numeric:tabular-nums}.ls-tab[aria-selected="true"] .ls-count{background:#d7f0ec;color:#0b5f59}
+.ls-body{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:minmax(0,1fr);overflow:hidden;background:var(--ls-subtle)}
+.ls-body.is-preview-open{grid-template-columns:minmax(320px,1fr) minmax(390px,46%)}.ls-body.is-compare-open{grid-template-columns:minmax(260px,32%) minmax(0,68%)}
+.ls-results{min-width:0;min-height:0;overflow-y:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:12px 16px;background:var(--ls-subtle)}
+.ls-body:not(.is-preview-open):not(.is-compare-open) .ls-results{padding-right:max(16px,calc((100% - 920px)/2)) ;padding-left:max(16px,calc((100% - 920px)/2))}
+.ls-body.is-preview-open .ls-results,.ls-body.is-compare-open .ls-results{border-right:1px solid var(--ls-border)}
+.ls-body.is-compare-open .ls-row{grid-template-columns:minmax(0,1fr) auto}.ls-body.is-compare-open .ls-ext,.ls-body.is-compare-open .ls-small:not(.compare){display:none}.ls-body.is-compare-open .ls-row-actions{grid-column:auto}
+.ls-status{display:flex;min-height:180px;align-items:center;justify-content:center;padding:32px 12px;color:var(--ls-muted);font-size:14px;text-align:center}
+.ls-row{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:12px;align-items:center;min-height:68px;margin-bottom:8px;padding:10px 12px;border:1px solid var(--ls-border);border-radius:7px;background:#fff;transition:border-color .16s ease,box-shadow .16s ease}.ls-row:hover{border-color:#b7c2cf}.ls-row.is-selected{border-color:var(--ls-primary);box-shadow:0 0 0 2px rgba(15,118,110,.12)}
+.ls-row-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#172033;font-size:13px;font-weight:720}
+.ls-row-meta{margin-top:4px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:var(--ls-muted);font-size:11px}
+.ls-ext{justify-self:start;padding:4px 8px;border-radius:4px;background:#e0f2fe;color:#075985;font-size:11px;font-weight:800;text-transform:uppercase}
+.ls-row-actions{display:flex;justify-content:flex-end;gap:8px}.ls-small{min-width:54px;height:44px;padding:0 10px;border:1px solid #bfc9d6;border-radius:6px;background:#fff;color:#334155;font-size:12px;font-weight:750;cursor:pointer;touch-action:manipulation}.ls-small:hover{background:#f2f5f8}.ls-small.compare{border-color:#8db8b3;color:#0b665f}.ls-small.download{border-color:var(--ls-blue);background:var(--ls-blue);color:#fff}.ls-small.download:hover{background:#1d4ed8}
+.ls-preview{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden;background:var(--ls-preview);color:#e7ebf0}.ls-preview[hidden]{display:none}
+.ls-preview-head{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:58px;padding:7px 8px 7px 14px;border-bottom:1px solid rgba(255,255,255,.1);background:var(--ls-preview-head)}
+.ls-preview-title-wrap{min-width:0;display:flex;flex-direction:column;gap:3px}.ls-preview-eyebrow{color:#8fc7bf;font-size:10px;font-weight:750;text-transform:uppercase}.ls-preview-title{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#f8fafc;font-size:13px;font-weight:750}.ls-preview-head-actions{display:flex;align-items:center;gap:8px}.ls-preview-head .ls-action{height:44px;padding:0 12px}
+.ls-preview-content{flex:1 1 auto;min-height:0;display:flex;flex-direction:column;overflow:hidden}.ls-pre{flex:1 1 auto;min-height:0;margin:0;overflow:auto;overscroll-behavior:contain;touch-action:pan-y;-webkit-overflow-scrolling:touch;padding:16px;font:12px/1.62 Consolas,Monaco,"Courier New",monospace;white-space:pre-wrap;word-break:break-word;color:#e5e7eb}.ls-preview-empty{display:flex;flex:1 1 auto;align-items:center;justify-content:center;padding:24px;color:#9ca7b6;font-size:13px;text-align:center}
+.ls-compare-tools{display:grid;grid-template-columns:minmax(180px,1fr) auto;gap:10px;align-items:end;padding:10px 12px;border-bottom:1px solid rgba(255,255,255,.1);background:#171a20}.ls-compare-tools .ls-field-label{color:#aeb8c5}.ls-compare-select{height:44px;border-color:#4b5563;background:#242933;color:#f1f5f9}.ls-compare-tools .ls-action{height:44px}
+.ls-compare-grid{flex:1 1 auto;min-height:0;display:grid;grid-template-columns:1fr 1fr;overflow:hidden}.ls-compare-pane{min-width:0;min-height:0;display:flex;flex-direction:column;overflow:hidden}.ls-compare-pane+.ls-compare-pane{border-left:1px solid rgba(255,255,255,.12)}.ls-compare-label{display:flex;align-items:center;gap:8px;min-height:42px;padding:8px 12px;border-bottom:1px solid rgba(255,255,255,.09);background:#1e222a;color:#d7dde5;font-size:11px;font-weight:700}.ls-compare-source{flex:0 0 auto;padding:3px 6px;border-radius:4px;background:#334155;color:#f8fafc;font-size:10px}.ls-compare-source.online{background:#0f766e}.ls-compare-name{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ls-foot{min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 16px;border-top:1px solid var(--ls-border);background:var(--ls-bg);color:#536274;font-size:12px}.ls-foot-status{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-align:center}
+.ls-delete-option{min-height:44px;display:inline-flex;align-items:center;gap:7px;white-space:nowrap;color:#334155;font-size:12px;font-weight:650;cursor:pointer}.ls-delete-option input{width:16px;height:16px;margin:0;accent-color:var(--ls-primary)}
+.ls-toast{position:fixed;left:50%;top:72px;z-index:2147483640;width:min(440px,calc(100vw - 32px));padding:12px 14px;border-radius:7px;background:#182235;color:#f8fafc;box-shadow:0 18px 44px rgba(0,0,0,.32);transform:translate(-50%,-10px);opacity:0;transition:opacity .18s ease,transform .18s ease;font:13px/1.45 Arial,"Microsoft YaHei",sans-serif}.ls-toast.show{opacity:1;transform:translate(-50%,0)}
+.ls-panel button:focus-visible,.ls-panel input:focus-visible,.ls-panel select:focus-visible{outline:3px solid rgba(37,99,235,.35);outline-offset:2px}
+@media (max-width:860px){.ls-panel{height:min(860px,95vh);max-height:95vh}.ls-toolbar{grid-template-columns:minmax(0,1fr) 140px auto}.ls-debug-search{grid-column:3}.ls-body.is-preview-open,.ls-body.is-compare-open{grid-template-columns:1fr}.ls-body.is-preview-open .ls-results,.ls-body.is-compare-open .ls-results{display:none}.ls-preview{min-height:0}.ls-compare-grid{grid-template-columns:1fr 1fr}.ls-row{grid-template-columns:minmax(0,1fr) auto}.ls-row-actions{grid-column:1/-1;justify-content:flex-start}.ls-small{height:44px}}
+@media (max-width:560px){.ls-modal{padding:0}.ls-panel{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}.ls-head{padding:8px 12px}.ls-toolbar{grid-template-columns:1fr 1fr;padding:10px 12px}.ls-query-field{grid-column:1/-1}.ls-input,.ls-select,.ls-compare-select{font-size:16px}.ls-search{grid-column:1}.ls-debug-search{grid-column:2}.ls-tabs{padding:0 12px}.ls-results{padding:10px 12px!important}.ls-row{grid-template-columns:minmax(0,1fr) auto;padding:10px}.ls-ext{align-self:start}.ls-row-actions{width:100%}.ls-row-actions .ls-small{flex:1}.ls-compare-tools{grid-template-columns:1fr}.ls-compare-tools .ls-action{height:44px}.ls-compare-grid{grid-template-columns:1fr;overflow-y:auto}.ls-compare-pane{min-height:46vh}.ls-compare-pane+.ls-compare-pane{border-left:0;border-top:1px solid rgba(255,255,255,.12)}.ls-foot{padding:0 12px}.ls-source-label{display:none}.ls-foot-status{text-align:right}}
+@media (prefers-reduced-motion:reduce){.ls-row,.ls-toast{transition:none}}
 `;
         (document.head || document.documentElement).appendChild(style);
     }
@@ -213,6 +225,8 @@
         document.querySelector('.ls-toast')?.remove();
         const el = document.createElement('div');
         el.className = 'ls-toast';
+        el.setAttribute('role', 'status');
+        el.setAttribute('aria-live', 'polite');
         el.textContent = text;
         document.body.appendChild(el);
         requestAnimationFrame(() => el.classList.add('show'));
@@ -329,8 +343,10 @@
 
     function setBusy(value) {
         state.busy = value;
-        document.querySelectorAll('.ls-action,.ls-small').forEach(btn => {
-            btn.disabled = value && btn.dataset.keepEnabled !== '1';
+        const root = document.getElementById(ROOT_ID);
+        root?.setAttribute('aria-busy', String(value));
+        root?.querySelectorAll('.ls-action,.ls-small,.ls-tab,.ls-input,.ls-select,.ls-compare-select').forEach(control => {
+            control.disabled = value && control.dataset.keepEnabled !== '1';
         });
     }
 
@@ -342,6 +358,57 @@
     function setSourceLabel(text) {
         const label = document.querySelector('.ls-source-label');
         if (label) label.textContent = text || '';
+    }
+
+    function syncTabs() {
+        const root = document.getElementById(ROOT_ID);
+        if (!root) return;
+        root.querySelectorAll('.ls-tab').forEach(tab => {
+            tab.setAttribute('aria-selected', String(tab.dataset.view === state.view));
+        });
+        const onlineCount = root.querySelector('.ls-online-count');
+        const localCount = root.querySelector('.ls-local-count');
+        if (onlineCount) onlineCount.textContent = String(state.items.length);
+        if (localCount) localCount.textContent = state.localLoaded ? String(state.localItems.length) : '-';
+    }
+
+    function closePreview() {
+        state.previewRequestId += 1;
+        state.previewMode = 'closed';
+        const body = document.querySelector('.ls-body');
+        const preview = document.querySelector('.ls-preview');
+        body?.classList.remove('is-preview-open', 'is-compare-open');
+        if (preview) {
+            preview.hidden = true;
+            preview.setAttribute('aria-hidden', 'true');
+            preview.innerHTML = '';
+        }
+    }
+
+    function openPreview(mode) {
+        state.previewMode = mode;
+        const body = document.querySelector('.ls-body');
+        const preview = document.querySelector('.ls-preview');
+        if (!body || !preview) return;
+        body.classList.toggle('is-preview-open', mode === 'single');
+        body.classList.toggle('is-compare-open', mode === 'compare');
+        preview.hidden = false;
+        preview.setAttribute('aria-hidden', 'false');
+    }
+
+    function setActiveView(view) {
+        state.view = view === 'local' ? 'local' : 'online';
+        closePreview();
+        syncTabs();
+        if (state.view === 'local') {
+            setSourceLabel('来源：本地字幕');
+            setStatus(`本地字幕 ${state.localItems.length} 条`);
+            renderLocalResults();
+        } else {
+            setSourceLabel('来源：迅雷字幕');
+            setStatus(`在线字幕 ${state.items.length} 条${state.query ? ` · ${state.query}` : ''}`);
+            renderResults();
+        }
     }
 
     function formatBytes(value) {
@@ -359,10 +426,36 @@
         return date.toLocaleString();
     }
 
+    function isLocalPreviewable(item) {
+        return (item?.Previewable ?? item?.previewable) !== false;
+    }
+
+    function getComparableLocalItem() {
+        if (state.selectedLocalItem && isLocalPreviewable(state.selectedLocalItem)) {
+            return state.selectedLocalItem;
+        }
+        return state.localItems.find(isLocalPreviewable) || null;
+    }
+
+    function hasComparableLocal() {
+        return Boolean(getComparableLocalItem());
+    }
+
+    function markSelectedRows() {
+        document.querySelectorAll('.ls-row').forEach(row => {
+            const index = Number(row.dataset.index);
+            const selected = state.view === 'online'
+                ? state.items[index] === state.selectedItem
+                : state.localItems[index] === state.selectedLocalItem;
+            row.classList.toggle('is-selected', selected);
+        });
+    }
+
     function renderResults(message) {
         const container = document.querySelector('.ls-results');
         if (!container) return;
         container.innerHTML = '';
+        syncTabs();
         if (message) {
             const status = document.createElement('div');
             status.className = 'ls-status';
@@ -377,9 +470,11 @@
             container.appendChild(status);
             return;
         }
-        state.items.forEach(item => {
+        state.items.forEach((item, index) => {
             const row = document.createElement('div');
             row.className = 'ls-row';
+            row.dataset.index = String(index);
+            row.classList.toggle('is-selected', item === state.selectedItem);
 
             const text = document.createElement('div');
             const name = document.createElement('div');
@@ -403,9 +498,21 @@
 
             const preview = document.createElement('button');
             preview.type = 'button';
-            preview.className = 'ls-small';
+            preview.className = 'ls-small preview';
             preview.textContent = '预览';
             preview.addEventListener('click', () => previewItem(item));
+
+            actions.appendChild(preview);
+            if (hasComparableLocal()) {
+                const compare = document.createElement('button');
+                compare.type = 'button';
+                compare.className = 'ls-small compare';
+                compare.textContent = state.previewMode === 'compare'
+                    ? (item === state.selectedItem ? '当前' : '切换')
+                    : '对比';
+                compare.addEventListener('click', () => compareItem(item));
+                actions.appendChild(compare);
+            }
 
             const download = document.createElement('button');
             download.type = 'button';
@@ -413,16 +520,18 @@
             download.textContent = '下载';
             download.addEventListener('click', () => downloadItem(item));
 
-            actions.append(preview, download);
+            actions.appendChild(download);
             row.append(text, ext, actions);
             container.appendChild(row);
         });
+        syncTabs();
     }
 
     function renderLocalResults(message) {
         const container = document.querySelector('.ls-results');
         if (!container) return;
         container.innerHTML = '';
+        syncTabs();
         if (message) {
             const status = document.createElement('div');
             status.className = 'ls-status';
@@ -437,9 +546,11 @@
             container.appendChild(status);
             return;
         }
-        state.localItems.forEach(item => {
+        state.localItems.forEach((item, index) => {
             const row = document.createElement('div');
             row.className = 'ls-row';
+            row.dataset.index = String(index);
+            row.classList.toggle('is-selected', item === state.selectedLocalItem);
 
             const text = document.createElement('div');
             const name = document.createElement('div');
@@ -468,36 +579,194 @@
             preview.addEventListener('click', () => previewLocalItem(item));
 
             actions.append(preview);
+            if (isLocalPreviewable(item) && state.items.length) {
+                const base = document.createElement('button');
+                base.type = 'button';
+                base.className = 'ls-small compare';
+                base.textContent = item === getComparableLocalItem() ? '对比基准' : '设为基准';
+                base.addEventListener('click', () => {
+                    state.selectedLocalItem = item;
+                    renderLocalResults();
+                    showToast('已选择本地对比基准');
+                });
+                actions.append(base);
+            }
             row.append(text, ext, actions);
             container.appendChild(row);
         });
+        syncTabs();
     }
 
-    function renderPreview(title, text) {
-        const preview = document.querySelector('.ls-preview');
-        if (!preview) return;
-        preview.innerHTML = '';
+    function createPreviewHeader(eyebrow, title) {
         const head = document.createElement('div');
         head.className = 'ls-preview-head';
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'ls-preview-title-wrap';
+        const source = document.createElement('div');
+        source.className = 'ls-preview-eyebrow';
+        source.textContent = eyebrow || '字幕预览';
         const label = document.createElement('div');
         label.className = 'ls-preview-title';
-        label.textContent = title || '预览';
-        head.appendChild(label);
-        const pre = document.createElement('pre');
-        pre.className = 'ls-pre';
-        const lines = String(text || '').split(/\r?\n/);
-        pre.textContent = lines.map((line, index) => `${String(index + 1).padStart(String(lines.length).length, ' ')}. ${line}`).join('\n');
-        preview.append(head, pre);
+        label.textContent = title || '未命名字幕';
+        label.title = label.textContent;
+        titleWrap.append(source, label);
+        const actions = document.createElement('div');
+        actions.className = 'ls-preview-head-actions';
+        const close = document.createElement('button');
+        close.type = 'button';
+        close.className = 'ls-preview-close';
+        close.title = '关闭预览';
+        close.setAttribute('aria-label', '关闭预览');
+        close.textContent = '×';
+        close.addEventListener('click', closePreview);
+        actions.appendChild(close);
+        head.append(titleWrap, actions);
+        return { head, actions };
     }
 
-    function renderPreviewEmpty(text) {
+    function renderPreviewLoading(title, mode, eyebrow) {
+        openPreview(mode || 'single');
         const preview = document.querySelector('.ls-preview');
         if (!preview) return;
         preview.innerHTML = '';
+        const { head } = createPreviewHeader(eyebrow || '字幕预览', title);
         const empty = document.createElement('div');
         empty.className = 'ls-preview-empty';
-        empty.textContent = text || '选择字幕后预览';
-        preview.appendChild(empty);
+        empty.textContent = '正在读取字幕内容...';
+        preview.append(head, empty);
+    }
+
+    function renderSinglePreview(title, text, options) {
+        openPreview('single');
+        const preview = document.querySelector('.ls-preview');
+        if (!preview) return;
+        preview.innerHTML = '';
+        const { head, actions } = createPreviewHeader(options?.eyebrow || '字幕预览', title);
+        if (options?.item) {
+            const download = document.createElement('button');
+            download.type = 'button';
+            download.className = 'ls-action';
+            download.textContent = '下载';
+            download.addEventListener('click', () => downloadItem(options.item));
+            actions.prepend(download);
+        }
+        const content = document.createElement('div');
+        content.className = 'ls-preview-content';
+        if (options?.message) {
+            const empty = document.createElement('div');
+            empty.className = 'ls-preview-empty';
+            empty.textContent = options.message;
+            content.appendChild(empty);
+        } else {
+            const pre = document.createElement('pre');
+            pre.className = 'ls-pre';
+            pre.textContent = String(text || '') || '字幕内容为空';
+            content.appendChild(pre);
+        }
+        preview.append(head, content);
+    }
+
+    function buildComparePane(kind, name, result) {
+        const pane = document.createElement('section');
+        pane.className = 'ls-compare-pane';
+        const label = document.createElement('div');
+        label.className = 'ls-compare-label';
+        const source = document.createElement('span');
+        source.className = `ls-compare-source${kind === '在线' ? ' online' : ''}`;
+        source.textContent = kind;
+        const fileName = document.createElement('span');
+        fileName.className = 'ls-compare-name';
+        fileName.textContent = name || '未命名字幕';
+        fileName.title = fileName.textContent;
+        label.append(source, fileName);
+        if (result?.message) {
+            const empty = document.createElement('div');
+            empty.className = 'ls-preview-empty';
+            empty.textContent = result.message;
+            pane.append(label, empty);
+        } else {
+            const pre = document.createElement('pre');
+            pre.className = 'ls-pre';
+            pre.textContent = String(result?.text || '') || '字幕内容为空';
+            pane.append(label, pre);
+        }
+        return pane;
+    }
+
+    function enableSynchronizedCompareScroll(container) {
+        const scrollers = Array.from(container.querySelectorAll('.ls-pre'));
+        if (scrollers.length < 2) return;
+
+        let activeSource = null;
+        let releaseFrame = 0;
+        scrollers.forEach(source => {
+            source.addEventListener('scroll', () => {
+                if (activeSource && activeSource !== source) return;
+                activeSource = source;
+
+                const sourceRange = source.scrollHeight - source.clientHeight;
+                const rawProgress = sourceRange > 0 ? source.scrollTop / sourceRange : 0;
+                const progress = Math.max(0, Math.min(1, rawProgress));
+                scrollers.forEach(target => {
+                    if (target === source) return;
+                    const targetRange = target.scrollHeight - target.clientHeight;
+                    const nextScrollTop = progress * Math.max(0, targetRange);
+                    if (Math.abs(target.scrollTop - nextScrollTop) > 0.5) {
+                        target.scrollTop = nextScrollTop;
+                    }
+                });
+
+                cancelAnimationFrame(releaseFrame);
+                releaseFrame = requestAnimationFrame(() => {
+                    activeSource = null;
+                });
+            }, { passive: true });
+        });
+    }
+
+    function renderComparison(onlineItem, localItem, onlineResult, localResult) {
+        openPreview('compare');
+        const preview = document.querySelector('.ls-preview');
+        if (!preview) return;
+        preview.innerHTML = '';
+        const onlineName = onlineItem.Name || onlineItem.name || '在线字幕';
+        const { head } = createPreviewHeader('字幕对比', onlineName);
+        const tools = document.createElement('div');
+        tools.className = 'ls-compare-tools';
+        const field = document.createElement('label');
+        field.className = 'ls-field';
+        const fieldLabel = document.createElement('span');
+        fieldLabel.className = 'ls-field-label';
+        fieldLabel.textContent = '本地对比基准';
+        const select = document.createElement('select');
+        select.className = 'ls-compare-select';
+        state.localItems.filter(isLocalPreviewable).forEach((item, index) => {
+            const option = document.createElement('option');
+            option.value = String(state.localItems.indexOf(item));
+            option.textContent = item.FileName || item.fileName || `本地字幕 ${index + 1}`;
+            option.selected = item === localItem;
+            select.appendChild(option);
+        });
+        select.addEventListener('change', () => {
+            const nextLocal = state.localItems[Number(select.value)];
+            if (nextLocal) compareItem(onlineItem, nextLocal);
+        });
+        field.append(fieldLabel, select);
+        const replace = document.createElement('button');
+        replace.type = 'button';
+        replace.className = 'ls-action danger';
+        replace.textContent = '下载并替换';
+        replace.title = '删除当前影片的旧字幕后保存此在线字幕';
+        replace.addEventListener('click', () => downloadItem(onlineItem, { replace: true }));
+        tools.append(field, replace);
+        const grid = document.createElement('div');
+        grid.className = 'ls-compare-grid';
+        grid.append(
+            buildComparePane('本地', localItem.FileName || localItem.fileName, localResult),
+            buildComparePane('在线', onlineName, onlineResult)
+        );
+        preview.append(head, tools, grid);
+        enableSynchronizedCompareScroll(grid);
     }
 
     async function loadItemInfo() {
@@ -520,17 +789,22 @@
         const input = document.querySelector('.ls-input');
         const query = normalizeCode(input?.value || state.query || '');
         if (!query) {
+            setActiveView('online');
             renderResults('请输入番号');
+            setStatus('请输入番号后搜索');
             return;
         }
         if (input) input.value = query;
         state.query = query;
+        state.items = [];
         state.selectedItem = null;
+        state.view = 'online';
+        closePreview();
+        syncTabs();
         setSourceLabel('来源：迅雷字幕');
         setBusy(true);
         setStatus('正在搜索...');
         renderResults('正在搜索字幕...');
-        renderPreviewEmpty('选择字幕后预览');
         try {
             const json = await jsonPost(`${API_ROOT}/Search`, { ItemId: state.itemId, Query: query });
             state.items = readList(json);
@@ -547,25 +821,40 @@
         }
     }
 
-    async function loadLocalSubtitles() {
-        state.selectedItem = null;
-        setSourceLabel('来源：本地字幕');
-        setBusy(true);
-        setStatus('正在读取本地字幕...');
-        renderLocalResults('正在读取本地字幕...');
-        renderPreviewEmpty('选择本地字幕后预览');
+    async function loadLocalSubtitles(options) {
+        const activate = options?.activate !== false;
+        const quiet = options?.quiet === true;
+        if (activate) {
+            state.view = 'local';
+            closePreview();
+            syncTabs();
+            setSourceLabel('来源：本地字幕');
+        }
+        if (!quiet) {
+            setBusy(true);
+            setStatus('正在读取本地字幕...');
+            if (state.view === 'local') renderLocalResults('正在读取本地字幕...');
+        }
         try {
             const json = await apiFetch(`${API_ROOT}/Local`, { params: { ItemId: state.itemId } });
             state.localItems = readList(json);
-            renderLocalResults();
+            state.localLoaded = true;
+            if (!state.localItems.includes(state.selectedLocalItem) || !isLocalPreviewable(state.selectedLocalItem)) {
+                state.selectedLocalItem = state.localItems.find(isLocalPreviewable) || null;
+            }
+            syncTabs();
+            if (state.view === 'local') renderLocalResults();
+            else if (state.items.length) renderResults();
             const stem = json.FileStem ?? json.fileStem ?? '';
-            setStatus(`本地字幕 ${state.localItems.length} 条${stem ? ` · ${stem}` : ''}`);
+            if (!quiet) setStatus(`本地字幕 ${state.localItems.length} 条${stem ? ` · ${stem}` : ''}`);
         } catch (err) {
             state.localItems = [];
-            renderLocalResults(err.message || '本地字幕读取失败');
-            setStatus('本地字幕读取失败');
+            state.localLoaded = true;
+            syncTabs();
+            if (!quiet && state.view === 'local') renderLocalResults(err.message || '本地字幕读取失败');
+            if (!quiet) setStatus('本地字幕读取失败');
         } finally {
-            setBusy(false);
+            if (!quiet) setBusy(false);
         }
     }
 
@@ -577,13 +866,14 @@
             return;
         }
         if (input) input.value = query;
-        state.selectedItem = null;
         setSourceLabel('来源：诊断');
+        const requestId = ++state.previewRequestId;
         setBusy(true);
         setStatus('正在诊断搜索...');
-        renderPreviewEmpty('正在诊断搜索...');
+        renderPreviewLoading('搜索接口诊断', 'single', '诊断');
         try {
             const json = await jsonPost(`${API_ROOT}/DebugSearch`, { ItemId: state.itemId, Query: query });
+            if (requestId !== state.previewRequestId) return;
             const items = readList(json);
             const report = [
                 `InputQuery: ${json.InputQuery ?? json.inputQuery ?? ''}`,
@@ -600,10 +890,11 @@
                 'RawBodyPreview:',
                 json.RawBodyPreview ?? json.rawBodyPreview ?? ''
             ].join('\n');
-            renderPreview('诊断结果', report);
+            renderSinglePreview('诊断结果', report, { eyebrow: '诊断' });
             setStatus(`诊断完成 · 解析 ${json.ParsedItemCount ?? json.parsedItemCount ?? '-'} 条 · 展示 ${items.length} 条`);
         } catch (err) {
-            renderPreview('诊断失败', err.stack || err.message || String(err));
+            if (requestId !== state.previewRequestId) return;
+            renderSinglePreview('诊断失败', '', { eyebrow: '诊断', message: err.stack || err.message || String(err) });
             setStatus('诊断失败');
         } finally {
             setBusy(false);
@@ -612,24 +903,32 @@
 
     async function previewItem(item) {
         state.selectedItem = item;
+        markSelectedRows();
+        const requestId = ++state.previewRequestId;
         setBusy(true);
         setStatus('正在读取预览...');
-        renderPreviewEmpty('正在读取预览...');
+        renderPreviewLoading(item.Name || item.name, 'single', '在线字幕');
         try {
             const json = await jsonPost(`${API_ROOT}/Preview`, {
                 Url: item.Url || item.url,
                 Name: item.Name || item.name,
                 Ext: item.Ext || item.ext
             });
+            if (requestId !== state.previewRequestId) return;
             const previewable = json.Previewable ?? json.previewable;
             if (previewable === false) {
-                renderPreviewEmpty('该格式暂不支持预览，可以直接下载');
+                renderSinglePreview(item.Name || item.name, '', {
+                    eyebrow: '在线字幕',
+                    item,
+                    message: '该格式暂不支持预览，可以直接下载'
+                });
             } else {
-                renderPreview(item.Name || item.name, readText(json));
+                renderSinglePreview(item.Name || item.name, readText(json), { eyebrow: '在线字幕', item });
             }
             setStatus('预览完成');
         } catch (err) {
-            renderPreviewEmpty(err.message || '预览失败');
+            if (requestId !== state.previewRequestId) return;
+            renderSinglePreview(item.Name || item.name, '', { eyebrow: '在线字幕', message: err.message || '预览失败' });
             setStatus('预览失败');
         } finally {
             setBusy(false);
@@ -637,29 +936,90 @@
     }
 
     async function previewLocalItem(item) {
-        state.selectedItem = null;
+        state.selectedLocalItem = item;
+        markSelectedRows();
         const fileName = item.FileName || item.fileName;
+        const requestId = ++state.previewRequestId;
         setBusy(true);
         setStatus('正在读取本地预览...');
-        renderPreviewEmpty('正在读取本地预览...');
+        renderPreviewLoading(fileName, 'single', '本地字幕');
         try {
             const json = await jsonPost(`${API_ROOT}/LocalPreview`, {
                 ItemId: state.itemId,
                 FileName: fileName
             });
+            if (requestId !== state.previewRequestId) return;
             const previewable = json.Previewable ?? json.previewable;
             if (previewable === false) {
-                renderPreviewEmpty('该本地字幕格式暂不支持预览');
+                renderSinglePreview(fileName, '', { eyebrow: '本地字幕', message: '该本地字幕格式暂不支持预览' });
             } else {
-                renderPreview(`本地：${fileName}`, readText(json));
+                renderSinglePreview(fileName, readText(json), { eyebrow: '本地字幕' });
             }
             setStatus('本地预览完成');
         } catch (err) {
-            renderPreviewEmpty(err.message || '本地预览失败');
+            if (requestId !== state.previewRequestId) return;
+            renderSinglePreview(fileName, '', { eyebrow: '本地字幕', message: err.message || '本地预览失败' });
             setStatus('本地预览失败');
         } finally {
             setBusy(false);
         }
+    }
+
+    async function getOnlinePreview(item) {
+        const json = await jsonPost(`${API_ROOT}/Preview`, {
+            Url: item.Url || item.url,
+            Name: item.Name || item.name,
+            Ext: item.Ext || item.ext
+        });
+        return (json.Previewable ?? json.previewable) === false
+            ? { message: '该在线字幕格式不支持文本对比' }
+            : { text: readText(json) };
+    }
+
+    async function getLocalPreview(item) {
+        const fileName = item.FileName || item.fileName;
+        const json = await jsonPost(`${API_ROOT}/LocalPreview`, {
+            ItemId: state.itemId,
+            FileName: fileName
+        });
+        return (json.Previewable ?? json.previewable) === false
+            ? { message: '该本地字幕格式不支持文本对比' }
+            : { text: readText(json) };
+    }
+
+    async function compareItem(item, requestedLocalItem) {
+        const localItem = requestedLocalItem || getComparableLocalItem();
+        if (!localItem) {
+            showToast('当前影片没有可预览的本地字幕');
+            return;
+        }
+        state.view = 'online';
+        state.selectedItem = item;
+        state.selectedLocalItem = localItem;
+        state.previewMode = 'compare';
+        syncTabs();
+        renderResults();
+        const requestId = ++state.previewRequestId;
+        setBusy(true);
+        setStatus('正在加载对比内容...');
+        renderPreviewLoading(item.Name || item.name, 'compare', '字幕对比');
+        const [onlineSettled, localSettled] = await Promise.allSettled([
+            getOnlinePreview(item),
+            getLocalPreview(localItem)
+        ]);
+        if (requestId !== state.previewRequestId) {
+            setBusy(false);
+            return;
+        }
+        const onlineResult = onlineSettled.status === 'fulfilled'
+            ? onlineSettled.value
+            : { message: onlineSettled.reason?.message || '在线字幕读取失败' };
+        const localResult = localSettled.status === 'fulfilled'
+            ? localSettled.value
+            : { message: localSettled.reason?.message || '本地字幕读取失败' };
+        renderComparison(item, localItem, onlineResult, localResult);
+        setStatus('对比已就绪，可切换在线结果或本地基准');
+        setBusy(false);
     }
 
     async function refreshItem() {
@@ -679,11 +1039,12 @@
         });
     }
 
-    async function downloadItem(item) {
+    async function downloadItem(item, options) {
         const lang = document.querySelector('.ls-select')?.value || 'chs';
-        const deleteExisting = document.querySelector('.ls-delete-existing')?.checked !== false;
+        const replacing = options?.replace === true;
+        const deleteExisting = replacing || document.querySelector('.ls-delete-existing')?.checked !== false;
         setBusy(true);
-        setStatus('Downloading and saving...');
+        setStatus(replacing ? '正在下载并替换本地字幕...' : '正在下载并保存字幕...');
         try {
             const json = await jsonPost(`${API_ROOT}/Download`, {
                 ItemId: state.itemId,
@@ -699,20 +1060,20 @@
             }
             const fileName = readField(json, 'FileName', 'fileName');
             const deletedCount = json.DeletedSubtitleCount ?? json.deletedSubtitleCount ?? 0;
-            const suffix = deletedCount ? `; deleted ${deletedCount} old subtitle(s)` : '';
-            setStatus(`Saved: ${fileName}${suffix}. Refreshing page...`);
-            showToast(`Saved subtitle: ${fileName}${suffix}`);
+            const suffix = deletedCount ? `，已清理 ${deletedCount} 个旧字幕` : '';
+            setStatus(`已保存 ${fileName}${suffix}，正在刷新页面...`);
+            showToast(`${replacing ? '已替换' : '已保存'}字幕：${fileName}${suffix}`);
             window.setTimeout(() => window.location.reload(), 900);
         } catch (err) {
-            setStatus(err.message || 'Download failed');
-            showToast(err.message || 'Download failed');
+            setStatus(err.message || '字幕下载失败');
+            showToast(err.message || '字幕下载失败');
         } finally {
             setBusy(false);
         }
     }
 
     function enableInnerScroll(root) {
-        root.querySelectorAll('.ls-results, .ls-preview, .ls-pre').forEach(el => {
+        root.querySelectorAll('.ls-results, .ls-preview, .ls-pre, .ls-compare-grid').forEach(el => {
             el.addEventListener('wheel', event => event.stopPropagation(), { passive: true });
             el.addEventListener('touchmove', event => event.stopPropagation(), { passive: true });
         });
@@ -724,7 +1085,9 @@
     }
 
     function onKeydown(event) {
-        if (event.key === 'Escape') closeModal();
+        if (event.key !== 'Escape') return;
+        if (state.previewMode !== 'closed') closePreview();
+        else closeModal();
     }
 
     function openModal() {
@@ -735,34 +1098,40 @@
         state.items = [];
         state.localItems = [];
         state.selectedItem = null;
+        state.selectedLocalItem = null;
+        state.view = 'online';
+        state.previewMode = 'closed';
+        state.localLoaded = false;
 
         const root = document.createElement('div');
         root.id = ROOT_ID;
         root.className = 'ls-modal';
         root.innerHTML = `
-<section class="ls-panel" role="dialog" aria-modal="true">
+<section class="ls-panel" role="dialog" aria-modal="true" aria-labelledby="ls-dialog-title">
   <div class="ls-head">
     <div class="ls-title-wrap">
-      <div class="ls-title">字幕下载</div>
+      <div class="ls-title" id="ls-dialog-title">字幕管理</div>
       <div class="ls-subtitle">正在读取媒体信息...</div>
     </div>
-    <button class="ls-close" type="button" title="关闭">×</button>
+    <button class="ls-close" type="button" title="关闭" aria-label="关闭字幕管理">×</button>
   </div>
   <div class="ls-toolbar">
-    <input class="ls-input" type="text" placeholder="番号">
-    <select class="ls-select"></select>
-    <button class="ls-action secondary ls-search" type="button">搜索</button>
-    <button class="ls-action secondary ls-local-subtitles" type="button">本地</button>
+    <label class="ls-field ls-query-field"><span class="ls-field-label">番号</span><input class="ls-input" type="text" placeholder="输入番号"></label>
+    <label class="ls-field"><span class="ls-field-label">保存语言</span><select class="ls-select"></select></label>
+    <button class="ls-action ls-search" type="button">搜索字幕</button>
     <button class="ls-action secondary ls-debug-search" type="button">诊断</button>
-    <button class="ls-action ls-download-selected" type="button">下载选中</button>
+  </div>
+  <div class="ls-tabs" role="tablist" aria-label="字幕来源">
+    <button class="ls-tab" type="button" role="tab" data-view="online" aria-selected="true">在线字幕 <span class="ls-count ls-online-count">0</span></button>
+    <button class="ls-tab" type="button" role="tab" data-view="local" aria-selected="false">本地字幕 <span class="ls-count ls-local-count">-</span></button>
   </div>
   <div class="ls-body">
     <div class="ls-results"><div class="ls-status">正在读取媒体信息...</div></div>
-    <div class="ls-preview"><div class="ls-preview-empty">选择字幕后预览</div></div>
+    <aside class="ls-preview" aria-label="字幕预览" aria-hidden="true" hidden></aside>
   </div>
   <div class="ls-foot">
     <label class="ls-delete-option"><input class="ls-delete-existing" type="checkbox" checked>下载前删除旧字幕</label>
-    <span class="ls-foot-status">准备中</span>
+    <span class="ls-foot-status" role="status" aria-live="polite">准备中</span>
     <span class="ls-source-label">来源：迅雷字幕</span>
   </div>
 </section>`;
@@ -775,14 +1144,16 @@
         });
         root.querySelector('.ls-close')?.addEventListener('click', closeModal);
         root.querySelector('.ls-search')?.addEventListener('click', searchSubtitles);
-        root.querySelector('.ls-local-subtitles')?.addEventListener('click', loadLocalSubtitles);
         root.querySelector('.ls-debug-search')?.addEventListener('click', debugSearch);
+        root.querySelectorAll('.ls-tab').forEach(tab => {
+            tab.addEventListener('click', () => {
+                const view = tab.dataset.view;
+                if (view === 'local' && !state.localLoaded) loadLocalSubtitles({ activate: true });
+                else setActiveView(view);
+            });
+        });
         root.querySelector('.ls-input')?.addEventListener('keydown', event => {
             if (event.key === 'Enter') searchSubtitles();
-        });
-        root.querySelector('.ls-download-selected')?.addEventListener('click', () => {
-            if (state.selectedItem) downloadItem(state.selectedItem);
-            else showToast('请先预览或选择一条字幕');
         });
 
         const select = root.querySelector('.ls-select');
@@ -793,8 +1164,10 @@
             select.appendChild(option);
         });
 
+        root.querySelector('.ls-input')?.focus();
         loadItemInfo()
-            .then(query => {
+            .then(async query => {
+                await loadLocalSubtitles({ activate: false, quiet: true });
                 if (query) return searchSubtitles();
                 renderResults('请输入番号');
                 setStatus('未识别到番号');
